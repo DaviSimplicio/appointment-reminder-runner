@@ -1,0 +1,15 @@
+{
+  "states": {
+    "canceled": "suppressed",
+    "normal": "sent",
+    "optout": "suppressed",
+    "reject": "failed",
+    "unclear": "uncertain"
+  },
+  "captured": [
+    "normal",
+    "unclear"
+  ],
+  "quiet_pending": true,
+  "repeat": []
+}

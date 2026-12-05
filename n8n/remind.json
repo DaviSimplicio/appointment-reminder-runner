@@ -1,0 +1,144 @@
+{
+  "id": "appointmentReminder16",
+  "name": "Select due appointments and deliver local reminders",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "70b51afe-4957-4321-8455-000000000001",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "70b51afe-4957-4321-8455-000000000002",
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9feca557-8df0-43f6-b334-7411c7240592",
+              "name": "base",
+              "value": "http://host.docker.internal:8716",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "70b51afe-4957-4321-8455-000000000003",
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "name": "Select current reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ $('Config').first().json.base }}/select",
+        "method": "POST",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "70b51afe-4957-4321-8455-000000000004",
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "name": "Dispatch pending notifications",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ $('Config').first().json.base }}/deliver",
+        "method": "POST",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "70b51afe-4957-4321-8455-000000000005",
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Select current reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select current reminders": {
+      "main": [
+        [
+          {
+            "node": "Dispatch pending notifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
